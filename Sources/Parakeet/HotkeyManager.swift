@@ -9,15 +9,26 @@ final class HotkeyManager: @unchecked Sendable {
     }
 
     func start() {
-        let mask: CGEventMask = (1 << CGEventType.flagsChanged.rawValue)
+        let mask: CGEventMask = (1 << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.keyDown.rawValue)
 
-        let callback: CGEventTapCallBack = { _, _, event, refcon -> Unmanaged<CGEvent>? in
+        let callback: CGEventTapCallBack = { _, type, event, refcon -> Unmanaged<CGEvent>? in
             guard let refcon else { return Unmanaged.passRetained(event) }
             let manager = Unmanaged<HotkeyManager>.fromOpaque(refcon).takeUnretainedValue()
 
             let keycode = event.getIntegerValueField(.keyboardEventKeycode)
-            // Right Option key = keycode 61
-            guard keycode == 61 else { return Unmanaged.passRetained(event) }
+
+            if type == .keyDown && keycode == 53 {
+                DispatchQueue.main.async {
+                    if manager.appState.isRecording {
+                        manager.appState.cancelRecording()
+                    }
+                }
+                return Unmanaged.passRetained(event)
+            }
+
+            guard type == .flagsChanged && keycode == 61 else {
+                return Unmanaged.passRetained(event)
+            }
 
             let flags = event.flags
             let optionDown = flags.contains(.maskAlternate)

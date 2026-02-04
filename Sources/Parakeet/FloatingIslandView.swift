@@ -1,5 +1,39 @@
 import SwiftUI
 
+struct WaveformView: View {
+    @State private var animating = false
+
+    private let barCount = 5
+    private let barWidth: CGFloat = 3
+    private let spacing: CGFloat = 2
+    private let minHeight: CGFloat = 4
+    private let maxHeight: CGFloat = 16
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            ForEach(0..<barCount, id: \.self) { index in
+                RoundedRectangle(cornerRadius: barWidth / 2)
+                    .fill(.primary)
+                    .frame(width: barWidth, height: animating ? barHeight(for: index) : minHeight)
+                    .animation(
+                        .easeInOut(duration: 0.4)
+                        .repeatForever(autoreverses: true)
+                        .delay(Double(index) * 0.1),
+                        value: animating
+                    )
+            }
+        }
+        .onAppear {
+            animating = true
+        }
+    }
+
+    private func barHeight(for index: Int) -> CGFloat {
+        let heights: [CGFloat] = [10, 16, 12, 16, 10]
+        return heights[index]
+    }
+}
+
 struct FloatingIslandView: View {
     @ObservedObject var appState: AppState
 
@@ -15,8 +49,7 @@ struct FloatingIslandView: View {
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.primary)
                     } else if appState.isTranscribing {
-                        ProgressView()
-                            .controlSize(.small)
+                        WaveformView()
                         Text("Transcribing...")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.primary)

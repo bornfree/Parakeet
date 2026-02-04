@@ -26,6 +26,12 @@ final class AppState: ObservableObject {
         audioRecorder.startRecording()
     }
 
+    func cancelRecording() {
+        _ = audioRecorder.stopRecording()
+        isRecording = false
+        showIsland = false
+    }
+
     func stopRecordingAndTranscribe() {
         let samples = audioRecorder.stopRecording()
         isRecording = false
